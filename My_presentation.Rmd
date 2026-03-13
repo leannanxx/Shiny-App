@@ -1,0 +1,85 @@
+---
+title: "My Course Project - Part 2"
+author: "Julia Maier"
+date: "`r Sys.Date()`"
+output: slidy_presentation
+---
+
+### My Presentation - Background
+
+This is my presentation for the Coursera course "Developing data products". As "Slidify" seems to be out of date, I did this presentation with R Studio Markdown (Slidy Presentation).
+<br>
+
+**Content**
+
+1. Background
+2. Content
+3. Infos about sex and age distribution in my data set
+4. Graph showing the relationship between age and climate preference
+5. Summary
+
+### Descriptive statistics
+
+```{r setup, include=FALSE}
+
+library(plotly)
+library(readxl)
+library(dplyr)
+
+# read dataset
+    
+      setwd("C:/Users/winz_ju/Desktop/R/Coursera_Unterlagen")
+      data1 <- read_xlsx("Beispieldaten_Coursera.xlsx")
+      
+```
+      
+
+```{r graphic, echo=FALSE, fig.cap='Sex and Age distribution'}
+
+# Table of subject number per sex
+
+  data1 %>%
+  count(Sex) %>%
+  mutate(percent = n / sum(n) * 100)
+
+
+# Create graph
+  
+  x <- data1$Age
+  
+  binwidth <- (max(x) - min(x)) / 10
+
+  plot_ly(data1, x = ~x, type = "histogram",
+              xbins = list(
+                  start = min(x),
+                  end = max(x),
+                  size = binwidth),
+            marker = list(
+            color = "darkblue",
+            line = list(color = "white", width = 1))) %>%
+  
+    layout(xaxis = list(title = "Age"),
+          yaxis = list(title = "Frequency"))
+
+```
+
+
+### Relationship between climate preference and age 
+
+```{r correl, echo = FALSE, message = FALSE}
+
+
+    x <- data1$Age
+    y <- data1$Wunsch_Klima_Komfort
+
+    g <- ggplot(data.frame(x = x, y = y), aes(x = x, y = y))
+
+    g + geom_point() + geom_smooth(method = "lm") +
+      labs(title = "Relationship between age and climate preference", x = "Age", y = "Rating")
+
+
+```
+
+### Summary
+
+In my dataset, there are altogether 20 subjects, 9 females and 11 males. The older the subjects are, the colder they prefer their surrounding air to be.
